@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Validation · Cloud Self-Service{% endblock %}
+{% block content %}
+<div class="wrap">
+  <h1>Console de validation</h1>
+  <p class="sub">Approuvez ou refusez les demandes. L'approbation déclenche le déploiement automatiquement.</p>
+
+  {% if requests %}
+  <div class="card" style="padding:0;overflow:hidden">
+    <table>
+      <thead><tr>
+        <th>VM</th><th>Demandeur</th><th>Groupe</th><th>Gabarit</th>
+        <th>Échéance</th><th>Statut</th><th>Actions</th>
+      </tr></thead>
+      <tbody>
+      {% for r in requests %}
+        <tr>
+          <td class="mono">{{ r.vm_name }}</td>
+          <td>{{ r.full_name }}</td>
+          <td class="mono">{{ r.group_name }}</td>
+          <td>{{ r.template_name }}</td>
+          <td class="mono">{{ r.end_date|replace("T"," ") }}</td>
+          <td><span class="pill {{ r.status }}">{{ r.status }}</span></td>
+          <td class="actions">
+            {% if r.status == 'pending' %}
+              <form method="post" action="/admin/approve/{{ r.id }}"><button class="btn sm" type="submit">Approuver</button></form>
+              <form method="post" action="/admin/reject/{{ r.id }}" style="display:flex;gap:6px">
+                <input name="reason" placeholder="motif" style="width:120px;padding:6px 10px">
+                <button class="btn sm danger" type="submit">Refuser</button>
+              </form>
+            {% elif r.vm_state == 'up' %}
+              <form method="post" action="/admin/destroy/{{ r.id }}"><button class="btn sm danger" type="submit">Détruire</button></form>
+            {% else %}
+              <span style="color:var(--muted);font-size:13px">—</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">Aucune demande à traiter.</div>
+  {% endif %}
+</div>
+{% endblock %}

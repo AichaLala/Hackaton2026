@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Cloud Self-Service GIT{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  {% if user %}
+  <nav class="nav">
+    <div class="brand"><span class="dot"></span> Cloud Self-Service · GIT</div>
+    {% if user.role == 'student' %}
+      <a class="link" href="/catalog">Catalogue</a>
+      <a class="link" href="/dashboard">Dashboard</a>
+    {% else %}
+      <a class="link" href="/admin">Validation</a>
+      <a class="link" href="/dashboard">Dashboard</a>
+    {% endif %}
+    <span class="spacer"></span>
+    <span class="who"><b>{{ user.name }}</b><span class="badge-role">{{ user.role }}</span></span>
+    <a class="link" href="/logout">Déconnexion</a>
+  </nav>
+  {% endif %}
+  {% block content %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Catalogue · Cloud Self-Service{% endblock %}
+{% block content %}
+<div class="wrap">
+  <h1>Catalogue de machines</h1>
+  <p class="sub">Choisissez un gabarit, donnez un nom et des dates. Un formateur valide avant le déploiement.</p>
+
+  <div class="grid grid-3">
+    {% for t in templates %}
+    <div class="card">
+      <h3>{{ t.name }}</h3>
+      <div class="spec mono">{{ t.os }}</div>
+      <div class="spec">{{ t.cpu }} vCPU · {{ t.ram_gb }} Go RAM · {{ t.disk_gb }} Go disque</div>
+      <div class="spec cost">{{ "%.2f"|format(t.cost_per_hour) }} CHF / heure</div>
+
+      <form method="post" action="/request" style="margin-top:14px">
+        <input type="hidden" name="template_id" value="{{ t.id }}">
+        <label>Nom de la VM</label>
+        <input name="vm_name" required placeholder="ex: vm-projet-data" pattern="[a-zA-Z0-9\-]+">
+        <label>Date de début</label>
+        <input name="start_date" type="datetime-local" required>
+        <label>Date de fin (échéance obligatoire)</label>
+        <input name="end_date" type="datetime-local" required>
+        <button class="btn sm" type="submit" style="margin-top:12px;width:100%">Demander cette VM</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+
+  <h2>Mes demandes</h2>
+  {% if requests %}
+  <div class="card" style="padding:0;overflow:hidden">
+    <table>
+      <thead><tr><th>VM</th><th>Gabarit</th><th>Échéance</th><th>Statut</th><th>Accès</th></tr></thead>
+      <tbody>
+      {% for r in requests %}
+        <tr>
+          <td class="mono">{{ r.vm_name }}</td>
+          <td>{{ r.template_name }}</td>
+          <td class="mono">{{ r.end_date|replace("T"," ") }}</td>
+          <td><span class="pill {{ r.status }}">{{ r.status }}</span></td>
+          <td class="mono">
+            {% if r.status == 'provisioned' and r.vm_state == 'up' %}
+              ssh {{ r.ssh_user }}@{{ r.ip_address }}
+            {% elif r.status == 'rejected' %}
+              <span style="color:var(--coral)">Refusé : {{ r.reject_reason }}</span>
+            {% else %}—{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">Aucune demande pour l'instant. Choisissez un gabarit ci-dessus pour commencer.</div>
+  {% endif %}
+</div>
+{% endblock %}

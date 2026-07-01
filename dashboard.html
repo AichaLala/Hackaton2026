@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Cloud Self-Service{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+    <h1 style="margin-bottom:0">Dashboard</h1>
+    <span class="pill up" id="live">● en direct</span>
+    {% if user.role in ['teacher','admin'] %}
+    <form method="post" action="/admin/run-cleanup" style="margin-left:auto">
+      <button class="btn amber sm" type="submit">Forcer la destruction des VM expirées</button>
+    </form>
+    {% endif %}
+  </div>
+  <p class="sub">Statut des machines, coûts simulés et journal d'activité. Rafraîchi toutes les 5 secondes.</p>
+
+  <div class="grid grid-4">
+    <div class="card tile up"><div class="num" id="c-up">–</div><div class="lbl">VM actives</div></div>
+    <div class="card tile pending"><div class="num" id="c-pending">–</div><div class="lbl">En attente</div></div>
+    <div class="card tile destroyed"><div class="num" id="c-destroyed">–</div><div class="lbl">Détruites</div></div>
+    <div class="card tile cost"><div class="num" id="c-cost">–</div><div class="lbl">Coût total (CHF)</div></div>
+  </div>
+
+  <h2>Machines</h2>
+  <div class="card" style="padding:0;overflow:hidden">
+    <table>
+      <thead><tr><th>VM</th><th>Propriétaire</th><th>Groupe</th><th>État</th><th>IP</th><th>Échéance</th><th>Coût</th></tr></thead>
+      <tbody id="vm-rows"><tr><td colspan="7" class="empty" style="border:none">Chargement…</td></tr></tbody>
+    </table>
+  </div>
+
+  {% if user.role in ['teacher','admin'] %}
+  <h2>Journal d'audit</h2>
+  <div class="card" style="padding:0;overflow:hidden">
+    <table>
+      <thead><tr><th>Horodatage (UTC)</th><th>Acteur</th><th>Action</th><th>Détail</th></tr></thead>
+      <tbody id="audit-rows"></tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+const isAdmin = {{ 'true' if user.role in ['teacher','admin'] else 'false' }};
+
+function statePill(s){ const k = s==='up'?'up':(s==='destroyed'?'destroyed':'pending'); return `<span class="pill ${k}">${s}</span>`; }
+
+async function refresh(){
+  try {
+    const r = await fetch('/api/stats'); const d = await r.json();
+    document.getElementById('c-up').textContent = d.counts.up;
+    document.getElementById('c-pending').textContent = d.counts.pending;
+    document.getElementById('c-destroyed').textContent = d.counts.destroyed;
+    document.getElementById('c-cost').textContent = d.total_cost_chf.toFixed(2);
+
+    const rows = d.vms.map(v => `<tr>
+      <td class="mono">${v.name}</td><td>${v.owner}</td><td class="mono">${v.group}</td>
+      <td>${statePill(v.state)}</td><td class="mono">${v.ip}</td>
+      <td class="mono">${v.end_date.replace('T',' ')}</td>
+      <td class="mono">${v.cost.toFixed(2)} CHF</td></tr>`).join('');
+    document.getElementById('vm-rows').innerHTML = rows || '<tr><td colspan="7" class="empty" style="border:none">Aucune machine.</td></tr>';
+
+    if (isAdmin) {
+      const ar = await fetch('/api/audit'); const a = await ar.json();
+      document.getElementById('audit-rows').innerHTML = a.map(e => `<tr>
+        <td class="mono">${e.timestamp.replace('T',' ')}</td><td class="mono">${e.actor}</td>
+        <td>${e.action}</td><td class="mono" style="color:var(--muted)">${e.detail||''}</td></tr>`).join('');
+    }
+  } catch(e){ console.error(e); }
+}
+refresh();
+setInterval(refresh, 5000);
+</script>
+{% endblock %}

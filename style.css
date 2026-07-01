@@ -1,0 +1,141 @@
+/* Identité visuelle — Cloud Self-Service GIT
+   Palette "salle serveur" : bleu nuit profond, cyan signal pour l'actif,
+   ambre pour l'attente, rouge corail pour le détruit/refusé.
+   Type : Space Grotesk (display) + Inter (corps) + JetBrains Mono (données). */
+
+:root {
+  --bg: #0c1424;
+  --panel: #131d33;
+  --panel-2: #1a2745;
+  --line: #243352;
+  --ink: #e8edf7;
+  --muted: #8a98b8;
+  --cyan: #36d6c3;
+  --cyan-dim: #1f8478;
+  --amber: #f5b942;
+  --coral: #ff6b6b;
+  --violet: #8b7cf6;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+a { color: var(--cyan); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+/* Barre de navigation */
+.nav {
+  display: flex; align-items: center; gap: 24px;
+  padding: 16px 32px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.nav .brand {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700; font-size: 18px; letter-spacing: -0.02em;
+  display: flex; align-items: center; gap: 10px;
+}
+.nav .brand .dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--cyan); box-shadow: 0 0 12px var(--cyan);
+}
+.nav a.link { color: var(--muted); font-size: 14px; font-weight: 500; }
+.nav a.link:hover { color: var(--ink); text-decoration: none; }
+.nav .spacer { flex: 1; }
+.nav .who { font-size: 13px; color: var(--muted); }
+.nav .who b { color: var(--ink); }
+.badge-role {
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+  padding: 2px 8px; border-radius: 999px; margin-left: 6px;
+  background: var(--panel-2); color: var(--cyan); border: 1px solid var(--cyan-dim);
+}
+
+.wrap { max-width: 1100px; margin: 0 auto; padding: 32px; }
+
+h1 { font-family: 'Space Grotesk', sans-serif; font-size: 28px; letter-spacing: -0.02em; margin-bottom: 6px; }
+h2 { font-family: 'Space Grotesk', sans-serif; font-size: 18px; margin: 28px 0 14px; font-weight: 600; }
+.sub { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+
+/* Cartes */
+.grid { display: grid; gap: 16px; }
+.grid-3 { grid-template-columns: repeat(3, 1fr); }
+.grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px;
+}
+.card .spec { color: var(--muted); font-size: 13px; margin: 4px 0; }
+.card h3 { font-family: 'Space Grotesk', sans-serif; font-size: 16px; margin-bottom: 8px; }
+.cost { color: var(--cyan); font-weight: 600; }
+
+/* Stat tiles */
+.tile { text-align: left; }
+.tile .num { font-family: 'Space Grotesk', sans-serif; font-size: 36px; font-weight: 700; line-height: 1; }
+.tile .lbl { color: var(--muted); font-size: 13px; margin-top: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+.tile.up .num { color: var(--cyan); }
+.tile.pending .num { color: var(--amber); }
+.tile.destroyed .num { color: var(--coral); }
+.tile.cost .num { color: var(--violet); }
+
+/* Formulaires */
+label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 6px; }
+input, select, textarea {
+  width: 100%; padding: 10px 12px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+  color: var(--ink); font-size: 14px; font-family: inherit;
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--cyan-dim); border-color: var(--cyan); }
+
+.btn {
+  display: inline-block; cursor: pointer;
+  padding: 10px 18px; border-radius: 8px; border: none;
+  font-size: 14px; font-weight: 600; font-family: inherit;
+  background: var(--cyan); color: #06231f;
+}
+.btn:hover { filter: brightness(1.1); }
+.btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+.btn.danger { background: var(--coral); color: #2a0a0a; }
+.btn.amber { background: var(--amber); color: #2a1c00; }
+.btn.sm { padding: 6px 12px; font-size: 13px; }
+
+/* Tableaux */
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+td.actions { display: flex; gap: 8px; }
+
+/* Pastilles de statut */
+.pill { font-size: 12px; padding: 3px 10px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
+.pill.up { background: rgba(54,214,195,.15); color: var(--cyan); }
+.pill.pending { background: rgba(245,185,66,.15); color: var(--amber); }
+.pill.approved { background: rgba(139,124,246,.15); color: var(--violet); }
+.pill.provisioned { background: rgba(54,214,195,.15); color: var(--cyan); }
+.pill.rejected, .pill.destroyed { background: rgba(255,107,107,.15); color: var(--coral); }
+
+.err { background: rgba(255,107,107,.12); border: 1px solid var(--coral); color: #ffd4d4; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; }
+.empty { color: var(--muted); font-size: 14px; padding: 24px; text-align: center; border: 1px dashed var(--line); border-radius: 10px; }
+
+/* Login */
+.login-wrap { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+.login-card { width: 100%; max-width: 380px; }
+.login-card .brand { font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700; display:flex; gap:10px; align-items:center; margin-bottom: 4px; }
+.demo-creds { margin-top: 20px; font-size: 12px; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+.demo-creds b { color: var(--cyan); }
+
+@media (max-width: 760px) {
+  .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .wrap { padding: 20px; }
+  .nav { padding: 14px 18px; gap: 14px; flex-wrap: wrap; }
+}
